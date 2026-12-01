@@ -26,6 +26,7 @@ pod:
   order: 3
   frozen: 2010
   clue: Benioff
+  people: [Marc Benioff]
   born: 2010
   died: 2025
   power: 2

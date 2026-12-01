@@ -26,6 +26,7 @@ pod:
   order: 3
   frozen: 1976
   clue: Fagan
+  people: [Michael Fagan]
   born: 1976
   died: 2027
   power: 4

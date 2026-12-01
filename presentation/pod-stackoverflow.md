@@ -25,6 +25,7 @@ pod:
   order: 3
   frozen: 2008
   clue: Spolsky
+  people: [Joel Spolsky, Jeff Atwood]
   born: 2008
   died: 2023
   power: 5

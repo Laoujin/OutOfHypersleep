@@ -25,6 +25,7 @@ pod:
   order: 2
   frozen: 2014
   clue: Couder
+  people: [Christian Couder]
   born: 2014
   power: 1
   fate: alive

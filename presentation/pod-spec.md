@@ -26,6 +26,7 @@ pod:
   order: 1
   frozen: 1970
   clue: Royce
+  people: [Winston W. Royce]
   born: 1970
   power: 4
   fate: alive

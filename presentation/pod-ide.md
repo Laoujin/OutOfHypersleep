@@ -26,6 +26,7 @@ pod:
   order: 2
   frozen: 1983
   clue: Hejlsberg
+  people: [Anders Hejlsberg]
   born: 1983
   died: 2026
   power: 5

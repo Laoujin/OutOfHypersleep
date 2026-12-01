@@ -25,6 +25,7 @@ pod:
   order: 1
   frozen: 2013
   clue: Hoare
+  people: [Graydon Hoare]
   born: 2013
   power: 3
   fate: alive

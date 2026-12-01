@@ -25,6 +25,7 @@ pod:
   order: 2
   frozen: 2004
   clue: Gruber
+  people: [John Gruber, Aaron Swartz]
   born: 2004
   power: 5
   fate: alive
