@@ -25,6 +25,7 @@ pod:
   deck: check
   order: 3
   frozen: 1976
+  clue: Fagan
   born: 1976
   died: 2027
   power: 4

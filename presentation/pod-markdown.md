@@ -24,6 +24,7 @@ pod:
   deck: plan
   order: 2
   frozen: 2004
+  clue: Gruber
   born: 2004
   power: 5
   fate: alive

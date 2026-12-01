@@ -24,6 +24,7 @@ pod:
   deck: plan
   order: 3
   frozen: 2008
+  clue: Spolsky
   born: 2008
   died: 2023
   power: 5

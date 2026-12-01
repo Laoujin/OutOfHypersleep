@@ -24,6 +24,7 @@ pod:
   deck: ship
   order: 1
   frozen: 2013
+  clue: Hoare
   born: 2013
   power: 3
   fate: alive

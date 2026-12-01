@@ -24,6 +24,7 @@ pod:
   deck: ship
   order: 2
   frozen: 2014
+  clue: Couder
   born: 2014
   power: 1
   fate: alive

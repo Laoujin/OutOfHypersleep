@@ -25,6 +25,7 @@ pod:
   deck: build
   order: 2
   frozen: 1983
+  clue: Hejlsberg
   born: 1983
   died: 2026
   power: 5

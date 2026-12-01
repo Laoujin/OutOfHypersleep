@@ -24,6 +24,7 @@ pod:
   deck: check
   order: 1
   frozen: 1978
+  clue: DeMillo
   born: 1978
   power: 4
   fate: alive

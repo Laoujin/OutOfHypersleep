@@ -25,6 +25,7 @@ pod:
   deck: check
   order: 2
   frozen: 2005
+  clue: Torvalds
   born: 2005
   power: 4
   fate: alive

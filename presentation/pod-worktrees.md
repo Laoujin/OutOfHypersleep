@@ -24,6 +24,7 @@ pod:
   deck: build
   order: 1
   frozen: 2015
+  clue: Duy
   born: 2015
   power: 5
   fate: alive
