@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revival — chestburst</title>
+<style>
+:root {
+  --ink: #d9dee6; --muted: #8a93a1; --line: #2e3540;
+  --phos: #7dffb0; --amber: #ffb547; --cred: #ff3b3b; --alien: #ff3b5c; --cryo: #9fd8f0; --blood: #7a0612;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --head: "Chakra Petch", "Arial Narrow", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #000; color: var(--ink); font-family: system-ui, sans-serif; }
+main { max-width: 1320px; margin: 0 auto; padding: 28px 16px 80px; }
+h1 { margin: 0 0 4px; font-family: var(--head); }
+.lead { color: var(--muted); margin: 0 0 8px; }
+h2 { margin: 44px 0 4px; font: 700 20px var(--mono); letter-spacing: .12em; color: var(--alien); text-transform: uppercase; }
+.desc { color: var(--muted); margin: 0 0 10px; max-width: 1000px; line-height: 1.45; }
+.ctl { display: flex; gap: 10px; margin: 0 0 10px; }
+.ctl button { font: 700 15px var(--mono); padding: 9px 16px; border-radius: 8px; border: 1px solid var(--cred); background: #111820; color: var(--cred); cursor: pointer; }
+label.snd { font: 600 14px var(--mono); color: var(--muted); }
+
+.wrap { width: 100%; aspect-ratio: 1600 / 720; position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; }
+.stage { position: absolute; left: 0; top: 0; width: 1600px; height: 720px; transform-origin: 0 0; overflow: hidden;
+  background: radial-gradient(900px 500px at 35% 55%, #0b1714, #030506 70%); }
+.fx { position: absolute; inset: 0; }
+
+/* pod */
+.cryo { display: block; width: 100%; overflow: visible; }
+.cryo .shell { fill: url(#gShell); stroke: #6e6a5e; stroke-width: 2; }
+.cryo .rib { stroke: #8c8676; stroke-width: 2; }
+.cryo .vent { fill: #2a2e2b; }
+.cryo .glass { fill: url(#gGlass); stroke: #3c4a48; stroke-width: 2; }
+.cryo .frost { fill: none; stroke: rgba(225,245,255,.6); stroke-width: 2.5; stroke-linecap: round; transition: opacity 1.4s; }
+.cryo .interior { fill: #0a1416; transition: fill 1.2s; }
+.cryo .sleeper { fill: #4b6b78; transition: fill 1s; transform-box: fill-box; transform-origin: center; }
+.cryo .bulge { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(0); }
+.cryo .strip rect { fill: var(--cryo); animation: breathe 3.2s ease-in-out infinite; transition: fill .3s; }
+.cryo .readout { fill: #050807; stroke: #2c3a33; }
+.cryo .readout-t { fill: var(--cryo); font: 600 11px var(--mono); letter-spacing: .08em; }
+.cryo .glow { opacity: 0; transition: opacity .6s; }
+
+.thawed .cryo .interior { fill: #13241c; }
+.thawed .cryo .sleeper { fill: #e7c6a1; }
+.thawed .cryo .frost { opacity: 0; }
+.thawed .cryo .strip rect { fill: var(--phos); animation: none; }
+.thawed .cryo .readout-t { fill: var(--phos); }
+
+.anomaly .cryo .strip rect { fill: var(--amber); animation: flicker 1.2s infinite; }
+.anomaly .cryo .readout-t { fill: var(--amber); }
+.anomaly .cryo .interior { fill: #2a1210; }
+.b1 .cryo .bulge { animation: bulge1 .7s ease-out forwards; }
+.b2 .cryo .bulge { animation: bulge2 .6s ease-out forwards; }
+.b3 .cryo .bulge { animation: bulge3 .5s ease-in infinite alternate; }
+@keyframes bulge1 { 0% { transform: scale(.1); } 40% { transform: scale(.6,.8); } 100% { transform: scale(.2); } }
+@keyframes bulge2 { 0% { transform: scale(.2); } 40% { transform: scale(.9,1.1); } 100% { transform: scale(.4); } }
+@keyframes bulge3 { from { transform: scale(.8,1); } to { transform: scale(1.2,1.6); } }
+.thrash .cryo .sleeper { animation: thrash .14s steps(2) infinite; }
+.thrash .pod { animation: shake .3s infinite; }
+@keyframes thrash { 0% { transform: translate(-2px,-3px) rotate(-2deg); } 100% { transform: translate(2px,2px) rotate(2deg); } }
+
+.cryo .splat circle, .cryo .splat path { fill: var(--blood); transform-box: fill-box; transform-origin: center; transform: scale(0); }
+.cryo .splat .drip { transform-origin: 50% 0; }
+.splatted .cryo .splat circle, .splatted .cryo .splat path { animation: pop .18s ease-out forwards; animation-delay: var(--d); }
+.splatted .cryo .splat .drip { animation: pop .18s ease-out forwards var(--d), drip 3s ease-in forwards calc(var(--d) + .3s); }
+@keyframes pop { to { transform: scale(1); } }
+@keyframes drip { from { transform: scale(1,1); } to { transform: scale(1,4.5); } }
+
+.cryo .shards polygon { fill: rgba(170,225,240,.35); stroke: rgba(255,255,255,.7); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.shattered .cryo .glass, .shattered .cryo .frost { display: none; }
+.shattered .cryo .shards polygon { opacity: 1; animation: fly .9s cubic-bezier(.1,.7,.3,1) forwards; }
+@keyframes fly { to { transform: translate(var(--dx),var(--dy)) rotate(var(--r)); opacity: 0; } }
+
+.cryo .beast { opacity: 0; }
+.burst .cryo .beast { opacity: 1; }
+.cryo .neck { fill: none; stroke: #4a0710; stroke-width: 14; stroke-linecap: round; stroke-dasharray: 130; stroke-dashoffset: 130; }
+.cryo .neck2 { fill: none; stroke: var(--alien); stroke-width: 2; opacity: .5; stroke-dasharray: 130; stroke-dashoffset: 130; }
+.burst .cryo .neck, .burst .cryo .neck2 { animation: grow .45s cubic-bezier(.2,1.4,.4,1) forwards; }
+@keyframes grow { to { stroke-dashoffset: 0; } }
+.cryo .bhead { transform: translate(0,0) scale(0); }
+.burst .cryo .bhead { animation: rise .45s cubic-bezier(.2,1.4,.4,1) forwards; }
+@keyframes rise { to { transform: translate(-4px,-112px) scale(1); } }
+.sway .cryo .bsway { animation: sway 2.4s ease-in-out infinite; transform-box: view-box; }
+@keyframes sway { 50% { transform: rotate(4deg); } }
+.alien circle { fill: none; stroke: var(--alien); }
+.alien .a-r1 { stroke-width: 3; opacity: .5; stroke-dasharray: 6 10; animation: spin 6s linear infinite; transform-box: fill-box; transform-origin: center; }
+.alien .a-r2 { stroke-width: 4; opacity: .7; stroke-dasharray: 40 14; animation: spin 3s linear infinite reverse; transform-box: fill-box; transform-origin: center; }
+.alien .a-r3 { stroke-width: 3; opacity: .4; }
+.alien .a-eye { fill: #2a0610; stroke: var(--alien); stroke-width: 4; }
+.alien .a-pupil { fill: var(--alien); transform-box: fill-box; transform-origin: center; transition: transform .25s; }
+.alien .a-ticks line { stroke: var(--alien); stroke-width: 3; opacity: .6; }
+.alien { filter: drop-shadow(0 0 8px var(--alien)); }
+.looking .cryo .a-pupil { animation: look 1.6s ease-in-out infinite; }
+@keyframes look { 0%,100% { transform: translateX(-26px); } 50% { transform: translateX(26px); } }
+.stare .cryo .a-pupil { animation: none; transform: scale(2.4,1.1); }
+.stare .cryo .bhead { animation: none; transform: translate(-4px,-112px) scale(1.35); transition: transform .5s cubic-bezier(.2,1.6,.4,1); }
+.lunging .cryo .beast { opacity: 0; }
+
+.dead .cryo .interior { fill: #2a0608; }
+.dead .cryo .strip rect { fill: var(--cred); animation: blink .9s steps(2) infinite; }
+.dead .cryo .readout-t { fill: var(--cred); }
+.dead .cryo .glow { opacity: 1; animation: glowp 1.4s ease-in-out infinite; }
+@keyframes glowp { 50% { opacity: .55; } }
+
+/* A: the glass stays shut and takes the hit */
+.A.splatted .cryo .glass { fill: rgba(60,8,12,.55); transition: fill .4s; }
+
+@keyframes breathe { 50% { opacity: .35; } }
+@keyframes blink { 50% { opacity: .2; } }
+@keyframes flicker { 0%,100% { opacity: 1; } 8% { opacity: .2; } 12% { opacity: 1; } 50% { opacity: .1; } 53% { opacity: 1; } 80% { opacity: .4; } }
+@keyframes shake { 25% { transform: translate(-5px,2px); } 75% { transform: translate(5px,-2px); } }
+@keyframes bigshake { 10%,50%,90% { transform: translate(-18px,8px); } 30%,70% { transform: translate(18px,-8px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* scene */
+.pod { position: absolute; left: 70px; top: 230px; width: 860px; }
+.alarm { position: absolute; left: 0; right: 0; top: 0; padding: 12px 0; font: 700 18px var(--mono); letter-spacing: .3em; text-align: center; white-space: nowrap; overflow: hidden; color: var(--amber);
+  background: repeating-linear-gradient(45deg,#2a1d06 0 24px,#1a1204 24px 48px); opacity: 0; transition: opacity .4s; }
+.s1 .alarm { opacity: 1; animation: blink 1s steps(2) infinite; }
+.thawed:not(.anomaly) .alarm { animation: none; opacity: .35; }
+.anomaly .alarm { animation: blink .35s steps(2) infinite; opacity: 1; }
+.dead .alarm, .burst .alarm { color: var(--cred); background: repeating-linear-gradient(45deg,#2a0606 0 24px,#1a0404 24px 48px); }
+.steam i { position: absolute; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(235,245,245,.55), transparent 65%); filter: blur(6px); opacity: 0; }
+.s1 .steam i { animation: steam 3.2s ease-out forwards; }
+@keyframes steam { 0% { opacity: 0; transform: scale(.6); } 25% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--dx),-260px) scale(2.2); } }
+.info { position: absolute; left: 1000px; top: 120px; width: 560px; opacity: 0; transform: translateY(16px); transition: opacity .8s, transform .8s; }
+.s2 .info { opacity: 1; transform: none; }
+.kicker { font: 600 16px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.info h1 { font: 700 68px/1 var(--head); text-transform: uppercase; margin: 10px 0 22px; }
+.dates { display: grid; grid-template-columns: auto 1fr; gap: 8px 22px; font: 600 24px var(--mono); }
+.dates dt { color: var(--muted); } .dates dd { margin: 0; color: var(--cryo); }
+.dates .died { opacity: 0; } .dead .dates .died { opacity: 1; } .dead .dates dd.died { color: var(--cred); }
+.verdict { margin-top: 28px; font: 800 44px var(--mono); letter-spacing: .04em; opacity: 0; color: var(--cred); }
+.verdict small { display: block; font: 600 22px var(--mono); color: var(--alien); margin-top: 8px; letter-spacing: .1em; }
+.dead .verdict { opacity: 1; animation: slam .45s cubic-bezier(.2,1.6,.4,1); }
+@keyframes slam { 0% { transform: scale(2.6); opacity: 0; filter: blur(8px); } 100% { transform: none; opacity: 1; } }
+canvas.ecg { position: absolute; left: 70px; bottom: 30px; width: 880px; height: 120px; opacity: 0; transition: opacity .5s; }
+.thawed canvas.ecg { opacity: 1; }
+.redlight { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(700px 400px at 30% 60%, rgba(255,30,40,.0), rgba(120,0,10,.0)); transition: background 1.5s; }
+.anomaly .redlight { background: radial-gradient(700px 400px at 30% 60%, rgba(255,30,40,.10), rgba(120,0,10,.35)); }
+.flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: var(--cred); }
+.burst .flash { animation: fade .8s ease-out; }
+.burst .fx { animation: bigshake .55s; }
+@keyframes fade { 0% { opacity: .75; } 100% { opacity: 0; } }
+
+/* lunge at the audience */
+.lunge { position: absolute; left: 445px; top: 168px; width: 152px; height: 152px; margin: -76px 0 0 -76px; opacity: 0; pointer-events: none; z-index: 5; }
+.lunge svg { width: 100%; height: 100%; overflow: visible; }
+.lunge .a-pupil { transform: scale(2.4,1.1); }
+.lunging .lunge { opacity: 1; animation: lunge .42s cubic-bezier(.7,0,1,.6) forwards; }
+@keyframes lunge { to { transform: translate(355px,190px) scale(14); } }
+.black { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 6; }
+.blackout .black { opacity: 1; }
+.fadein .black { opacity: 0; transition: opacity 1.6s; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="gShell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece6d6"/><stop offset=".55" stop-color="#c9c2b0"/><stop offset="1" stop-color="#8f8979"/></linearGradient>
+  <linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(160,230,240,.35)"/><stop offset="1" stop-color="rgba(20,60,70,.55)"/></linearGradient>
+  <radialGradient id="gEye"><stop offset="0" stop-color="#ff3b3b"/><stop offset=".5" stop-color="rgba(255,59,59,.35)"/><stop offset="1" stop-color="rgba(255,59,59,0)"/></radialGradient>
+  <clipPath id="podWin"><rect x="62" y="48" width="316" height="84" rx="42"/></clipPath>
+</defs></svg>
+<main>
+  <h1>Revival — dead: chestburst</h1>
+  <p class="lead">Alive stays as it is today. Three intensities for dead. Sound on.</p>
+  <label class="snd"><input type="checkbox" id="snd" checked> sound</label>
+  <div id="variants"></div>
+</main>
+<script>
+const VARIANTS = [
+  { k: 'A', t: 'A · Behind the glass', d: 'Lid stays shut. The thaw looks fine… then the chest bulges, the body thrashes, and the inside of the glass gets painted red. Only the alien’s glow shows through the blood. Horror by implication.' },
+  { k: 'B', t: 'B · Burst', d: 'Same build-up, then the glass shatters outward and the alien eye rises out of the chest on its stalk, shrieks, and keeps looking around the room. It stays there in the dead state.' },
+  { k: 'C', t: 'C · Jump scare', d: 'B, then the eye stops searching and locks onto the audience. Half a second of silence. It lunges at the camera, full screen, cut to black over the flatline tone, then the room fades back in.' },
+];
+const P = { name: 'Stack Overflow', deck: 'knowledge', born: 2008, died: 2024 };
+
+const alien = (s = 1) => `<g class="alien" transform="scale(${s})">
+  <circle class="a-r1" r="92"/><circle class="a-r2" r="72"/><circle class="a-r3" r="52"/>
+  <path class="a-eye" d="M-60 0 Q0 -46 60 0 Q0 46 -60 0Z"/><path class="a-pupil" d="M0 -30 Q10 0 0 30 Q-10 0 0 -30Z"/>
+  <g class="a-ticks">${Array.from({length:24},(_,i)=>`<line x1="0" y1="-96" x2="0" y2="${i%6?-88:-80}" transform="rotate(${i*15})"/>`).join('')}</g></g>`;
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+const CX = 192, CY = 80;
+const shards = () => {
+  const out = [];
+  for (let x = 62; x < 378; x += 45) for (const [y0, y1] of [[48, 90], [90, 132]]) {
+    const a = [x, y0], b = [x + 45, y0], c = [x + 45, y1], d = [x, y1];
+    for (const tri of [[a, b, d], [b, c, d]]) {
+      const mx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, my = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
+      const ang = Math.atan2(my - CY - 30, mx - CX), dist = rnd(140, 320);
+      out.push(`<polygon points="${tri.map(p => p.join(',')).join(' ')}" style="--dx:${(Math.cos(ang) * dist).toFixed(0)}px;--dy:${(Math.sin(ang) * dist - 60).toFixed(0)}px;--r:${rnd(-260, 260).toFixed(0)}deg"/>`);
+    }
+  }
+  return out.join('');
+};
+const splats = n => Array.from({ length: n }, (_, i) => {
+  const x = CX + rnd(-110, 150), y = rnd(52, 128), r = rnd(3, 11), d = (i * .025).toFixed(3) + 's';
+  return i % 4 === 0
+    ? `<path class="drip" d="M${x - 2.5} ${y} h5 v10 a2.5 2.5 0 0 1 -5 0z" style="--d:${d}"/>`
+    : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" style="--d:${d}"/>`;
+}).join('');
+
+const cryo = k => `<svg class="cryo" viewBox="0 0 440 180">
+  <rect class="shell" x="10" y="30" width="420" height="120" rx="60"/>
+  ${[90,130,310,350].map(x => `<line class="rib" x1="${x}" y1="32" x2="${x}" y2="46"/><line class="rib" x1="${x}" y1="134" x2="${x}" y2="148"/>`).join('')}
+  <rect class="vent" x="28" y="76" width="14" height="28" rx="4"/><rect class="vent" x="398" y="76" width="14" height="28" rx="4"/>
+  <rect class="interior" x="62" y="48" width="316" height="84" rx="42"/>
+  <g class="sleeper"><circle cx="112" cy="90" r="17"/><rect x="134" y="73" width="196" height="34" rx="17"/><ellipse class="bulge" cx="${CX}" cy="74" rx="20" ry="11"/></g>
+  <circle class="glow" cx="${CX}" cy="${k === 'A' ? 86 : 40}" r="${k === 'A' ? 50 : 70}" fill="url(#gEye)"/>
+  ${k !== 'A' ? `<g class="beast"><g class="bsway" style="transform-origin:${CX}px ${CY}px">
+    <path class="neck" d="M${CX} ${CY} C ${CX - 18} ${CY - 34}, ${CX + 16} ${CY - 70}, ${CX - 4} ${CY - 112}"/>
+    <path class="neck2" d="M${CX} ${CY} C ${CX - 18} ${CY - 34}, ${CX + 16} ${CY - 70}, ${CX - 4} ${CY - 112}"/>
+    <g transform="translate(${CX} ${CY})"><g class="bhead">${alien(.3)}</g></g></g></g>` : ''}
+  <g class="lid"><rect class="glass" x="62" y="48" width="316" height="84" rx="42"/>
+    <path class="frost" d="M86 72 q20 -10 34 2 t40 -2 t36 6 M92 106 q26 -8 44 4 t52 -2 t40 4 M210 70 q24 -8 40 2 t40 0 M240 112 q22 -6 36 2 t44 -2"/>
+    ${k !== 'A' ? `<g class="shards">${shards()}</g>` : ''}</g>
+  <g class="splat" clip-path="url(#podWin)">${splats(k === 'A' ? 70 : 34)}</g>
+  <g class="strip">${Array.from({length:9},(_,i)=>`<rect x="${(440-9*22)/2+i*22-40}" y="152" width="16" height="8" rx="2"/>`).join('')}</g>
+  <rect class="readout" x="300" y="146" width="104" height="24" rx="4"/><text class="readout-t" x="352" y="162" text-anchor="middle">HYPERSLEEP</text>
+</svg>`;
+
+const scene = k => `<div class="fx">
+  <div class="redlight"></div>
+  <div class="alarm"><span>REVIVAL SEQUENCE · REVIVAL SEQUENCE · REVIVAL SEQUENCE · REVIVAL SEQUENCE · REVIVAL SEQUENCE</span></div>
+  <div class="pod">${cryo(k)}</div>
+  <div class="steam">${Array.from({length:12},(_,i)=>`<i style="left:${130+i*64}px;top:${330+(i%3)*30}px;--dx:${(i%2?1:-1)*(20+i*4)}px;animation-delay:${(i*.12).toFixed(2)}s"></i>`).join('')}</div>
+  <div class="info"><div class="kicker">crew member · ${P.deck}</div><h1>${P.name}</h1>
+    <dl class="dates"><dt>BORN</dt><dd>${P.born}</dd><dt class="died">DIED</dt><dd class="died">${P.died}</dd></dl>
+    <div class="verdict">NO LIFE SIGNS<small>CAUSE OF DEATH: ALIEN</small></div></div>
+  <canvas class="ecg" width="1760" height="240"></canvas>
+</div>
+${k === 'C' ? `<div class="lunge"><svg viewBox="-100 -100 200 200">${alien(1)}</svg></div>` : ''}
+<div class="flash"></div><div class="black"></div>`;
+
+// ── audio
+let AC;
+const ac = () => (AC ??= new AudioContext());
+const on = () => document.getElementById('snd').checked;
+const tone = (f, dur, { type = 'sine', vol = .12, at = 0, to } = {}) => {
+  if (!on()) return;
+  const c = ac(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
+  o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  o.connect(g); g.connect(c.destination);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01);
+  g.gain.setValueAtTime(vol, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.start(t); o.stop(t + dur + .02);
+};
+const noise = (dur, { hp = 800, lp = 12000, vol = .3, decay = 2 } = {}) => {
+  if (!on()) return;
+  const c = ac(), b = c.createBuffer(1, c.sampleRate * dur, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, decay);
+  const s = c.createBufferSource(), h = c.createBiquadFilter(), l = c.createBiquadFilter(), g = c.createGain();
+  h.type = 'highpass'; h.frequency.value = hp; l.type = 'lowpass'; l.frequency.value = lp; g.gain.value = vol;
+  s.buffer = b; s.connect(h); h.connect(l); l.connect(g); g.connect(c.destination); s.start();
+};
+const beep = () => tone(1050, .08, { vol: .08 });
+const thud = (v = .5) => { tone(60, .16, { vol: v, to: 35 }); };
+const squelch = () => { tone(140, .35, { type: 'triangle', vol: .25, to: 45 }); noise(.3, { hp: 100, lp: 700, vol: .25 }); };
+const shatter = () => { noise(1.2, { hp: 2500, vol: .5, decay: 4 }); for (let i = 0; i < 7; i++) tone(rnd(2500, 5200), .12, { vol: .05, at: rnd(0, .5) }); };
+const shriek = (len = 1.1) => {
+  tone(700, len, { type: 'sawtooth', vol: .09, to: 2400 }); tone(730, len, { type: 'sawtooth', vol: .07, to: 1900 });
+  tone(1400, len * .8, { type: 'square', vol: .03, to: 600 }); noise(len, { hp: 1500, lp: 6000, vol: .25, decay: 1 });
+};
+const flatline = () => tone(1000, 3.5, { vol: .08 });
+
+// ── ECG
+const BEAT = [[0,0],[14,-26],[28,44],[44,-56],[60,24],[72,0]];
+const shape = x => { for (let i = 1; i < BEAT.length; i++) { const [x0,y0] = BEAT[i-1], [x1,y1] = BEAT[i]; if (x <= x1) return y0 + (y1-y0)*((x-x0)/(x1-x0)); } return 0; };
+function ecg(cv) {
+  const ctx = cv.getContext('2d'); ctx.setTransform(2,0,0,2,0,0);
+  const W = 880, H = 120, MID = 60, SPEED = 320, GAP = 36;
+  let x = 0, total = 0, last = performance.now(), prevY = MID, beats = [], col = '#7dffb0', noiseAmp = 0;
+  const yAt = t => { let y = 0; for (const b of beats) { const d = t - b.at; if (d >= 0 && d <= 72) y = shape(d) * b.amp; } return MID + y + (Math.random() - .5) * noiseAmp; };
+  const frame = now => {
+    if (!cv.isConnected) return;
+    const dx = Math.min(40, (now - last) / 1000 * SPEED); last = now;
+    ctx.clearRect(x, 0, GAP + dx, H);
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.shadowColor = col; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.moveTo(x, prevY); let nx = x, ny = prevY;
+    for (let s = 1; s <= Math.ceil(dx); s++) { nx = x + Math.min(s, dx); ny = yAt(total + Math.min(s, dx)); ctx.lineTo(nx, ny); }
+    ctx.stroke(); total += dx; x = nx; prevY = ny;
+    if (x >= W) { x = 0; ctx.clearRect(0,0,GAP,H); }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  return {
+    beat(amp = 1) { beats.push({ at: total + 4, amp }); if (beats.length > 8) beats.shift(); beep(); },
+    set color(c) { col = c; }, set noise(n) { noiseAmp = n; },
+  };
+}
+
+async function run(el, k, w) {
+  const add = (...c) => el.classList.add(...c), rm = (...c) => el.classList.remove(...c);
+  const rd = el.querySelector('.readout-t'), mon = ecg(el.querySelector('canvas'));
+  let bpm = 800, beating = true;
+  (async () => { while (beating) { mon.beat(bpm < 400 ? 1.3 : 1); await w(bpm); } })().catch(() => {});
+
+  await w(600); add('s1'); rd.textContent = 'VENTING'; noise(2, { hp: 1800, vol: .25 });
+  await w(1800); add('thawed'); rd.textContent = 'REVIVING';
+  await w(1400); add('s2');
+  await w(1600); add('anomaly'); rd.textContent = 'ANOMALY'; mon.color = '#ffb547';
+  add('b1'); squelch(); thud(); bpm = 520;
+  await w(1200); rm('b1'); add('b2'); squelch(); thud(.7); bpm = 360; mon.noise = 6;
+  await w(1000); rm('b2'); add('b3', 'thrash'); bpm = 220; mon.noise = 14; mon.color = '#ff3b3b';
+  for (let i = 0; i < 6; i++) { thud(.4); await w(220); }
+  add('splatted'); squelch();
+  await w(700);
+
+  beating = false; mon.noise = 0;
+  rm('b3', 'thrash'); add('burst', 'dead'); rd.textContent = 'NO SIGNS';
+  if (k === 'A') { thud(.9); noise(.5, { hp: 60, lp: 500, vol: .6 }); await w(400); shriek(.6); flatline(); return; }
+  add('shattered'); shatter(); shriek();
+  await w(700); add('looking', 'sway'); flatline();
+  if (k === 'B') return;
+
+  await w(2600); rm('looking'); add('stare'); tone(3000, .05, { vol: .06 });
+  await w(1100); add('lunging'); shriek(.5); noise(.5, { hp: 60, lp: 400, vol: .7, decay: 1 });
+  await w(400); add('blackout');
+  await w(1600); rm('lunging', 'stare'); add('looking', 'fadein');
+}
+
+const root = document.getElementById('variants');
+for (const v of VARIANTS) {
+  root.insertAdjacentHTML('beforeend', `<h2>${v.t}</h2><p class="desc">${v.d}</p>
+    <div class="ctl"><button data-k="${v.k}">▶ Dead</button></div>
+    <div class="wrap"><div class="stage ${v.k}" id="st-${v.k}">${scene(v.k)}</div></div>`);
+}
+const fit = () => document.querySelectorAll('.wrap').forEach(w => { w.firstElementChild.style.transform = `scale(${w.clientWidth / 1600})`; });
+addEventListener('resize', fit); fit();
+
+const runs = {};
+root.addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  const k = b.dataset.k; ac().resume?.();
+  runs[k]?.cancel();
+  const el = document.getElementById('st-' + k);
+  el.className = 'stage ' + k; el.innerHTML = scene(k);
+  let live = true; const timers = new Set();
+  const w = ms => new Promise((ok, no) => { const t = setTimeout(() => { timers.delete(t); live ? ok() : no('x'); }, ms); timers.add(t); });
+  runs[k] = { cancel() { live = false; timers.forEach(clearTimeout); } };
+  run(el, k, w).catch(() => {});
+});
+</script>
+</body>
+</html>
