@@ -89,7 +89,7 @@ import soCsv from '../data/stackoverflow-questions.csv?raw';
       <div class="pod-art">${A.cryo(state, '')}</div>
       ${woken ? `<div class="pod-name pts ${pts < 0 ? 'neg' : 'pos'}">${pts < 0 ? '−' : '+'}${Math.abs(pts)}</div>` : `<div class="pod-name">${p.name}</div>`}
       ${woken ? '' : `<div class="votes">${HS.voteSpan(HS.votesOf(p.id))}<small>votes</small></div>`}
-      <div class="pod-info"><span class="yr">❄ ${p.frozen}</span><span class="pwr"><svg viewBox="0 0 12 18" aria-hidden="true"><path d="M7 0 0 10h5l-1 8 7-10H6z"/></svg>${A.rel(p.power)}</span></div>
+      <div class="pod-info"><span class="yr"><span class="ice">❄</span><span class="txt"><span class="y">${p.frozen}</span>${p.clue ? `<span class="c">${p.clue}</span>` : ''}</span></span><span class="pwr"><svg viewBox="0 0 12 18" aria-hidden="true"><path d="M7 0 0 10h5l-1 8 7-10H6z"/></svg>${A.rel(p.power)}</span></div>
     </div>`;
   };
 

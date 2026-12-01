@@ -411,7 +411,10 @@ pre.code { margin: 0; font: 21px/1.6 var(--mono); color: var(--ink); white-space
 .map .pod { width: 300px; height: 150px; display: block; padding: 10px 12px; background: linear-gradient(180deg, #0d141a, #080c10); }
 .map .pod .pod-art { width: 196px; }
 .map .pod .pod-info { position: absolute; left: 14px; right: 12px; bottom: 10px; display: flex; align-items: center; gap: 12px; }
-.map .pod .pod-info .yr { font: 700 20px var(--mono); color: var(--cryo); }
+.map .pod .pod-info .yr { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; font: 700 20px var(--mono); color: var(--cryo); }
+.map .pod .pod-info .yr .ice { font-size: 34px; line-height: 1; }
+.map .pod .pod-info .yr .txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
+.map .pod .pod-info .yr .c { font: 500 12px var(--mono); opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .map .pod .pod-info .pwr { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 .map .pod .pod-info .pwr svg { width: 12px; height: 18px; fill: var(--phos); }
 .map .pod .pod-info .rel i { width: 9px; height: 16px; }
