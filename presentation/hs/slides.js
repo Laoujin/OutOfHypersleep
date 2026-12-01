@@ -93,7 +93,7 @@ import soCsv from '../data/stackoverflow-questions.csv?raw';
     </div>`;
   };
 
-  const BEAT = [[0, 0], [70, 0], [84, -26], [98, 44], [114, -56], [130, 24], [142, 0], [220, 0]];
+  const BEAT = [[0, 0], [14, -26], [28, 44], [44, -56], [60, 24], [72, 0]];
   const beatY = x => {
     for (let i = 1; i < BEAT.length; i++) {
       const [x0, y0] = BEAT[i - 1], [x1, y1] = BEAT[i];
@@ -101,62 +101,115 @@ import soCsv from '../data/stackoverflow-questions.csv?raw';
     }
     return 0;
   };
-  const stopEcg = cv => { if (cv && cv._raf) { cancelAnimationFrame(cv._raf); cv._raf = 0; } };
-  const startEcg = (cv, dead) => {
-    if (!cv || cv._raf) return;
+  const ECG_COLORS = { green: '#7dffb0', amber: '#ffb547', red: '#ff3b3b' };
+  const monitor = cv => {
     const ctx = cv.getContext('2d');
     ctx.setTransform(2, 0, 0, 2, 0, 0);
-    const W = 880, H = 120, MID = 60, SPEED = 260, GAP = 36;
-    const color = dead ? '#ff3b3b' : '#7dffb0';
-    let x = 0, total = 0, last = performance.now(), prevY = MID;
-    ctx.clearRect(0, 0, W, H);
-    const yAt = t => MID + (dead ? (t < 220 ? beatY(t) : 0) : beatY(t % 220));
+    const W = 880, H = 120, MID = 60, SPEED = 300, GAP = 36;
+    const tip = cv.parentElement.querySelector('.rv-tip');
+    let x = 0, total = 0, last = performance.now(), prevY = MID, beats = [], color = 'green', jitter = 0, ms = 850, timer = 0;
+    const yAt = t => {
+      let y = 0;
+      for (const b of beats) { const d = t - b.at; if (d >= 0 && d <= 72) y = beatY(d) * b.amp; }
+      return MID + y + (Math.random() - .5) * jitter;
+    };
     const frame = now => {
-      if (!cv.isConnected) return stopEcg(cv);
+      if (!cv.isConnected) return api.stop();
       const dx = Math.min(40, ((now - last) / 1000) * SPEED);
       last = now;
       ctx.clearRect(x, 0, GAP + dx, H);
-      ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.shadowColor = color; ctx.shadowBlur = 8;
+      const c = ECG_COLORS[color];
+      ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.shadowColor = c; ctx.shadowBlur = 8;
       ctx.beginPath(); ctx.moveTo(x, prevY);
       let nx = x, ny = prevY;
       for (let s = 1; s <= Math.ceil(dx); s++) { nx = x + Math.min(s, dx); ny = yAt(total + Math.min(s, dx)); ctx.lineTo(nx, ny); }
       ctx.stroke();
       total += dx; x = nx; prevY = ny;
-      if (x >= W) { x = 0; ctx.clearRect(0, 0, GAP, H); prevY = yAt(total); }
-      const tip = cv.parentElement.querySelector('.rv-tip');
-      if (tip) { tip.style.left = `${80 + x}px`; tip.style.top = `${prevY}px`; }
-      cv._raf = requestAnimationFrame(frame);
+      if (x >= W) { x = 0; ctx.clearRect(0, 0, GAP, H); }
+      tip.style.left = `${80 + x}px`; tip.style.top = `${prevY}px`;
+      raf = requestAnimationFrame(frame);
     };
-    cv._raf = requestAnimationFrame(frame);
+    const pulse = () => {
+      beats.push({ at: total + 4, amp: ms < 400 ? 1.3 : 1 });
+      if (beats.length > 8) beats.shift();
+      timer = setTimeout(pulse, ms);
+    };
+    let raf = requestAnimationFrame(frame);
+    const api = {
+      cv,
+      set: o => {
+        if (o.color) { color = o.color; tip.dataset.c = o.color; }
+        if (o.jitter != null) jitter = o.jitter;
+        if (o.ms) ms = o.ms;
+      },
+      beating: on => { clearTimeout(timer); timer = 0; if (on) pulse(); },
+      stop: () => { cancelAnimationFrame(raf); clearTimeout(timer); },
+    };
+    return api;
+  };
+
+  // Alive and dead play identically through the thaw (step 2); the outcome only shows at step 3.
+  const BURST = ['anomaly', 'b1', 'b2', 'b3', 'thrash', 'splatted', 'burst', 'shattered', 'looking', 'is-dead', 'is-alive'];
+  const DEAD_END = ['splatted', 'burst', 'shattered', 'looking', 'is-dead'];
+  const chestburst = async (el, mon, rd, w) => {
+    const add = (...c) => el.classList.add(...c), rm = (...c) => el.classList.remove(...c);
+    const S = HS.sfx;
+    add('anomaly', 'b1'); rd.textContent = 'ANOMALY';
+    mon.set({ color: 'amber', ms: 520 }); S.squelch(); S.thud();
+    await w(1200); rm('b1'); add('b2'); S.squelch(); S.thud(.7);
+    mon.set({ ms: 360, jitter: 6 });
+    await w(1000); rm('b2'); add('b3', 'thrash');
+    mon.set({ color: 'red', ms: 220, jitter: 14 });
+    for (let i = 0; i < 6; i++) { S.thud(.4); await w(220); }
+    add('splatted'); S.squelch();
+    await w(700);
+    mon.beating(false); mon.set({ jitter: 0 });
+    rm('b3', 'thrash'); add('burst', 'shattered', 'is-dead'); rd.textContent = 'NO SIGNS';
+    S.shatter(); S.shriek();
+    await w(700); add('looking'); S.flatline();
   };
 
   const revive = {
-    html: p => {
-      const pts = p.score;
-      return `<button class="rv-close" data-act="close-pod" title="Close without waking this pod">×</button><div class="rv-alarm"><span>REVIVAL SEQUENCE · REVIVAL SEQUENCE · REVIVAL SEQUENCE · REVIVAL SEQUENCE</span></div>
-        <div class="rv-pod">${A.cryo('closed', 'HYPERSLEEP', 9)}</div>
+    html: p => `<button class="rv-close" data-act="close-pod" title="Close without waking this pod">×</button><div class="rv-alarm"><span>REVIVAL SEQUENCE · REVIVAL SEQUENCE · REVIVAL SEQUENCE · REVIVAL SEQUENCE</span></div>
+        <div class="rv-pod">${A.cryo('closed', 'HYPERSLEEP', 9, p.dead)}</div>
         <div class="rv-steam">${Array.from({ length: 12 }, (_, i) => `<i style="left:${140 + i * 64}px;top:${330 + (i % 3) * 30}px;--dx:${(i % 2 ? 1 : -1) * (20 + i * 4)}px;animation-delay:${(i * 0.12).toFixed(2)}s"></i>`).join('')}</div>
         <div class="rv-info">
           <div class="kicker">crew member · ${deckOf(p)}</div>
           <h1>${p.name}</h1>
           <dl class="rv-dates"><dt>BORN</dt><dd>${p.born}</dd>${p.people ? `<dt>FROM</dt><dd>${p.people.join('<br>')}</dd>` : ''}<dt class="died">DIED</dt><dd class="died">${p.died ?? '?'}</dd></dl>
-          <div class="rv-verdict ${p.dead ? 'dead' : pts < 0 ? 'alive traitor' : 'alive'}">${p.dead ? 'NO LIFE SIGNS' : `LIFE SIGNS: STABLE`}</div>
+          <div class="rv-verdict ${p.dead ? 'dead' : p.score < 0 ? 'alive traitor' : 'alive'}">${p.dead ? 'NO LIFE SIGNS' : `LIFE SIGNS: STABLE`}</div>
           <button class="rv-open" data-act="open-slides">Open the slides ↗</button>
         </div>
-        <canvas class="rv-ecg ${p.dead ? 'dead' : 'alive'}" width="1760" height="240"></canvas>
-        <div class="rv-tip ${p.dead ? 'dead' : 'alive'}"></div>
-        <div class="rv-flash"></div>`;
-    },
+        <canvas class="rv-ecg" width="1760" height="240"></canvas>
+        <div class="rv-tip"></div>
+        <div class="rv-flash"></div>`,
     step: (el, p, st) => {
       for (let k = 1; k < 4; k++) el.classList.toggle('s' + k, k <= st);
+      el._seq?.cancel();
+      el.classList.remove(...BURST);
       const svg = el.querySelector('.rv-pod .cryo');
-      const state = st >= 3 && p.dead ? 'dead' : st >= 2 ? 'awake' : 'closed';
-      svg.setAttribute('class', `cryo ${state}`);
-      svg.querySelector('.readout-t').textContent = st >= 3 ? (p.dead ? 'NO SIGNS' : 'REVIVED') : st >= 1 ? 'VENTING' : 'HYPERSLEEP';
-      const ecg = el.querySelector('canvas.rv-ecg');
-      if (st >= 3) startEcg(ecg, p.dead); else stopEcg(ecg);
-      el.classList.toggle('is-dead', st >= 3 && p.dead);
-      el.classList.toggle('is-alive', st >= 3 && !p.dead);
+      const rd = svg.querySelector('.readout-t');
+      svg.setAttribute('class', `cryo ${st >= 3 && !p.dead ? 'awake' : st >= 2 ? 'thawed' : 'closed'}`);
+      rd.textContent = st >= 3 && !p.dead ? 'REVIVED' : ['HYPERSLEEP', 'VENTING', 'REVIVING', 'REVIVING'][st];
+
+      const cv = el.querySelector('canvas.rv-ecg');
+      if (st < 2) { el._mon?.stop(); el._mon = null; return; }
+      if (el._mon?.cv !== cv) el._mon = monitor(cv);
+      el._mon.set({ color: 'green', ms: 850, jitter: 0 });
+      el._mon.beating(true);
+      if (st < 3) return;
+      if (!p.dead) return el.classList.add('is-alive');
+      if (el.classList.contains('rv-instant')) {
+        el._mon.beating(false); el._mon.set({ color: 'red' });
+        rd.textContent = 'NO SIGNS';
+        return el.classList.add(...DEAD_END);
+      }
+      let live = true;
+      const timers = new Set();
+      const w = ms => new Promise((ok, no) => { const t = setTimeout(() => { timers.delete(t); live ? ok() : no(); }, ms); timers.add(t); });
+      el._seq = { cancel: () => { live = false; timers.forEach(clearTimeout); el._seq = null; } };
+      HS.sfx.resume();
+      chestburst(el, el._mon, rd, w).catch(() => {});
     },
   };
   HS.revive = revive;
@@ -189,7 +242,7 @@ import soCsv from '../data/stackoverflow-questions.csv?raw';
       ov.hidden = true;
       el.appendChild(ov);
       let cur = null, st = 0, timer = null, snapshot = null;
-      const DELAYS = [700, 2000, 2400];
+      const DELAYS = [700, 2000, 2800];
       const auto = () => {
         clearTimeout(timer);
         if (cur && st < 3) timer = setTimeout(() => { step(st + 1); auto(); }, DELAYS[st]);
@@ -199,7 +252,7 @@ import soCsv from '../data/stackoverflow-questions.csv?raw';
         revive.step(ov, cur, st);
         if (st === 3 && !c.state.woken.includes(cur.id)) { c.state.woken.push(cur.id); c.save(); }
       };
-      const close = () => { clearTimeout(timer); ov.hidden = true; cur = null; HS.refreshActive(); };
+      const close = () => { clearTimeout(timer); ov._seq?.cancel(); ov._mon?.stop(); ov._mon = null; ov.hidden = true; cur = null; HS.refreshActive(); };
       const openSlides = () => { const id = cur.id; if (st < 3) step(3); window.open(HS.deckUrl('pod-' + id), '_blank'); close(); };
       const show = (id, { end = false } = {}) => {
         const p = HS.podById(id);

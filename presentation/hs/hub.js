@@ -1,5 +1,6 @@
 import './data.js'
 import './art.js'
+import './sfx.js'
 import './slides.js'
 import './camera.js'
 

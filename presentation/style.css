@@ -459,7 +459,7 @@ pre.code { margin: 0; font: 21px/1.6 var(--mono); color: var(--ink); white-space
 .rv-verdict { margin-top: 30px; font: 800 40px var(--mono); letter-spacing: .04em; opacity: 0; transition: opacity .6s; }
 .rv-verdict.alive { color: var(--phos); }
 .rv-verdict.dead { color: var(--cred); }
-.revive.s3 .rv-verdict { opacity: 1; }
+.revive.is-alive .rv-verdict, .revive.is-dead .rv-verdict { opacity: 1; }
 .rv-why { margin-top: 26px; opacity: 0; transition: opacity .6s .6s; }
 .revive.s3 .rv-why { opacity: 1; }
 .rv-why .why { font-size: 22px; margin-top: 12px; max-width: 560px; }
@@ -481,7 +481,7 @@ pre.code { margin: 0; font: 21px/1.6 var(--mono); color: var(--ink); white-space
 .rv-overlay { position: absolute; inset: 0; z-index: 20; background: radial-gradient(900px 500px at 35% 55%, #0b1714, #030506 70%); }
 .rv-overlay[hidden] { display: none; }
 .revive .rv-open { margin-top: 28px; font: 700 22px var(--mono); padding: 14px 24px; color: #04140d; background: var(--phos); border: 0; border-radius: 12px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .5s 1s; }
-.revive.s3 .rv-open { opacity: 1; pointer-events: auto; }
+.revive.is-alive .rv-open, .revive.is-dead .rv-open { opacity: 1; pointer-events: auto; }
 .revive.is-dead .rv-open { background: var(--cred); color: #fff; }
 
 /* ask slide: voting call to action */
@@ -543,11 +543,12 @@ pre.code { margin: 0; font: 21px/1.6 var(--mono); color: var(--ink); white-space
 .rv-dates .died { display: none; }
 .revive.is-dead .rv-dates .died { display: block; color: var(--cred); }
 .revive .rv-ecg { position: absolute; left: 80px; bottom: 70px; width: 880px; height: 120px; opacity: 0; transition: opacity .4s; }
-.revive.s3 .rv-ecg { opacity: 1; }
+.revive.s2 .rv-ecg { opacity: 1; }
 .revive .rv-tip { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; opacity: 0; pointer-events: none; transform: translateY(710px); }
-.revive.s3 .rv-tip { opacity: 1; }
-.rv-tip.alive { background: #eafff2; box-shadow: 0 0 10px 4px var(--phos), 0 0 28px 8px rgba(125, 255, 176, .5); }
-.rv-tip.dead { background: #fff0f0; box-shadow: 0 0 10px 4px var(--cred), 0 0 30px 10px rgba(255, 59, 59, .55); animation: tip-pulse 1s ease-in-out infinite; }
+.revive.s2 .rv-tip { opacity: 1; }
+.rv-tip { background: #eafff2; box-shadow: 0 0 10px 4px var(--phos), 0 0 28px 8px rgba(125, 255, 176, .5); }
+.rv-tip[data-c=amber] { background: #fff6e6; box-shadow: 0 0 10px 4px var(--amber), 0 0 28px 8px rgba(255, 181, 71, .5); }
+.rv-tip[data-c=red] { background: #fff0f0; box-shadow: 0 0 10px 4px var(--cred), 0 0 30px 10px rgba(255, 59, 59, .55); animation: tip-pulse 1s ease-in-out infinite; }
 @keyframes tip-pulse { 50% { box-shadow: 0 0 6px 2px var(--cred), 0 0 16px 4px rgba(255, 59, 59, .35); } }
 .rv-verdict .rv-sub { display: block; font: 500 20px var(--mono); color: var(--muted); letter-spacing: .08em; margin-top: 8px; }
 
@@ -1326,3 +1327,70 @@ svg .lbl.spec-w { font-size: 20px; }
 .vitals .vrow { padding: 6px 22px; }
 .vitals .ecg { height: 70px; }
 .vitals .vstamp { font-size: 30px; }
+
+/* revival: thaw shared by alive and dead, then the dead branch bursts */
+.cryo.thawed .interior { fill: #13241c; }
+.cryo.thawed .sleeper { fill: #e7c6a1; }
+.cryo.thawed .frost { opacity: 0; }
+.cryo .frost { transition: opacity 1.4s; }
+.cryo.thawed .strip rect { fill: var(--phos); animation: none; }
+.cryo.thawed .readout-t { fill: var(--phos); }
+.revive.s2:not(.anomaly):not(.is-dead) .rv-alarm { animation: none; opacity: .35; }
+.revive.anomaly .rv-alarm { opacity: 1; animation: cryo-blink .35s steps(2) infinite; }
+.revive.anomaly .rv-alarm, .revive.is-dead .rv-alarm { color: var(--cred); background: repeating-linear-gradient(45deg, #2a0606 0 24px, #1a0404 24px 48px); }
+.revive.anomaly .cryo .interior { fill: #2a1210; }
+.revive.anomaly .cryo .strip rect { fill: var(--amber); animation: flicker 1.2s infinite; }
+.revive.anomaly .cryo .readout-t { fill: var(--amber); }
+.revive.is-dead .cryo .interior { fill: #2a0608; }
+.revive.is-dead .cryo .strip rect { fill: var(--cred); animation: cryo-blink .9s steps(2) infinite; }
+.revive.is-dead .cryo .readout-t { fill: var(--cred); }
+
+.cryo .bulge { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(0); }
+.revive.b1 .cryo .bulge { animation: bulge1 .7s ease-out forwards; }
+.revive.b2 .cryo .bulge { animation: bulge2 .6s ease-out forwards; }
+.revive.b3 .cryo .bulge { animation: bulge3 .5s ease-in infinite alternate; }
+@keyframes bulge1 { 0% { transform: scale(.1); } 40% { transform: scale(.6, .8); } 100% { transform: scale(.2); } }
+@keyframes bulge2 { 0% { transform: scale(.2); } 40% { transform: scale(.9, 1.1); } 100% { transform: scale(.4); } }
+@keyframes bulge3 { from { transform: scale(.8, 1); } to { transform: scale(1.2, 1.6); } }
+.revive.thrash .cryo .sleeper { animation: thrash .14s steps(2) infinite; transform-box: fill-box; transform-origin: center; }
+.revive.thrash .rv-pod { animation: shake .3s infinite; }
+@keyframes thrash { 0% { transform: translate(-2px, -3px) rotate(-2deg); } 100% { transform: translate(2px, 2px) rotate(2deg); } }
+
+.cryo .splat circle, .cryo .splat path { fill: #7a0612; transform-box: fill-box; transform-origin: center; transform: scale(0); }
+.cryo .splat .drip { transform-origin: 50% 0; }
+.revive.splatted .cryo .splat circle, .revive.splatted .cryo .splat path { animation: pop .18s ease-out forwards var(--d); }
+.revive.splatted .cryo .splat .drip { animation: pop .18s ease-out forwards var(--d), drip 3s ease-in forwards calc(var(--d) + .3s); }
+@keyframes pop { to { transform: scale(1); } }
+@keyframes drip { from { transform: scale(1, 1); } to { transform: scale(1, 4.5); } }
+
+.cryo .shards polygon { fill: rgba(170, 225, 240, .35); stroke: rgba(255, 255, 255, .7); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.revive.shattered .cryo .glass, .revive.shattered .cryo .frost { display: none; }
+.revive.shattered .cryo .shards polygon { opacity: 1; animation: fly .9s cubic-bezier(.1, .7, .3, 1) forwards; }
+@keyframes fly { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+
+.cryo .beast, .cryo .glow { opacity: 0; }
+.revive.burst .cryo .beast { opacity: 1; }
+.revive.is-dead .cryo .glow { opacity: 1; animation: glowp 1.4s ease-in-out infinite; }
+@keyframes glowp { 50% { opacity: .55; } }
+.cryo .neck { fill: none; stroke: #4a0710; stroke-width: 14; stroke-linecap: round; stroke-dasharray: 130; stroke-dashoffset: 130; }
+.cryo .neck2 { fill: none; stroke: var(--alien); stroke-width: 2; opacity: .5; stroke-dasharray: 130; stroke-dashoffset: 130; }
+.revive.burst .cryo .neck, .revive.burst .cryo .neck2 { animation: grow .45s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+@keyframes grow { to { stroke-dashoffset: 0; } }
+.cryo .bhead { transform: scale(0); }
+.revive.burst .cryo .bhead { animation: rise .45s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+@keyframes rise { to { transform: translate(-4px, -112px) scale(1); } }
+.revive.looking .cryo .bsway { animation: sway 2.4s ease-in-out infinite; }
+@keyframes sway { 50% { transform: rotate(4deg); } }
+.cryo .beast .alien { filter: drop-shadow(0 0 8px var(--alien)); }
+.cryo .beast .a-r1 { stroke-width: 3; animation-duration: 6s; }
+.cryo .beast .a-r2 { stroke-width: 4; animation-duration: 3s; }
+.cryo .beast .a-eye { stroke-width: 4; }
+.cryo .beast .a-pupil { transform-box: fill-box; transform-origin: center; animation: none; }
+.revive.looking .cryo .beast .a-pupil { animation: beast-look 1.6s ease-in-out infinite; }
+@keyframes beast-look { 0%, 100% { transform: translateX(-26px); } 50% { transform: translateX(26px); } }
+
+.revive.rv-instant .cryo .shards { display: none; }
+.revive.rv-instant .cryo .bhead { animation: none; transform: translate(-4px, -112px) scale(1); }
+.revive.rv-instant .cryo .neck, .revive.rv-instant .cryo .neck2 { animation: none; stroke-dashoffset: 0; }
+.revive.rv-instant .cryo .splat circle, .revive.rv-instant .cryo .splat path { animation: none; transform: scale(1); }
+.revive.rv-instant .cryo .splat .drip { transform: scale(1, 4.5); }

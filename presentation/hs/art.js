@@ -1,16 +1,52 @@
 window.HS = window.HS || {};
 
+const CHEST = { x: 192, y: 80 };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const alienG = s => `<g class="alien" transform="scale(${s})">
+  <circle class="a-r1" r="92"/><circle class="a-r2" r="72"/><circle class="a-r3" r="52"/>
+  <path class="a-eye" d="M-60 0 Q0 -46 60 0 Q0 46 -60 0Z"/><path class="a-pupil" d="M0 -30 Q10 0 0 30 Q-10 0 0 -30Z"/>
+  <g class="a-ticks">${Array.from({ length: 24 }, (_, i) => `<line x1="0" y1="-96" x2="0" y2="${i % 6 ? -88 : -80}" transform="rotate(${i * 15})"/>`).join('')}</g></g>`;
+
+const burstParts = {
+  beast: () => {
+    const { x, y } = CHEST, d = `M${x} ${y} C ${x - 18} ${y - 34}, ${x + 16} ${y - 70}, ${x - 4} ${y - 112}`;
+    return `<circle class="glow" cx="${x}" cy="${y - 40}" r="70" fill="url(#gEye)"/>
+    <g class="beast"><g class="bsway" style="transform-origin:${x}px ${y}px"><path class="neck" d="${d}"/><path class="neck2" d="${d}"/>
+      <g transform="translate(${x} ${y})"><g class="bhead">${alienG(.3)}</g></g></g></g>`;
+  },
+  // each glass shard flies away from the chest
+  shards: () => {
+    const out = [];
+    for (let x = 62; x < 378; x += 45) for (const [y0, y1] of [[48, 90], [90, 132]]) {
+      const a = [x, y0], b = [x + 45, y0], c = [x + 45, y1], d = [x, y1];
+      for (const tri of [[a, b, d], [b, c, d]]) {
+        const mx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, my = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
+        const ang = Math.atan2(my - CHEST.y - 30, mx - CHEST.x), dist = rnd(140, 320);
+        out.push(`<polygon points="${tri.map(p => p.join(',')).join(' ')}" style="--dx:${(Math.cos(ang) * dist).toFixed(0)}px;--dy:${(Math.sin(ang) * dist - 60).toFixed(0)}px;--r:${rnd(-260, 260).toFixed(0)}deg"/>`);
+      }
+    }
+    return `<g class="shards">${out.join('')}</g>`;
+  },
+  splat: () => `<g class="splat" clip-path="url(#podWin)">${Array.from({ length: 34 }, (_, i) => {
+    const x = CHEST.x + rnd(-110, 150), y = rnd(52, 128), d = (i * .025).toFixed(3) + 's';
+    return i % 4 === 0
+      ? `<path class="drip" d="M${(x - 2.5).toFixed(1)} ${y.toFixed(1)} h5 v10 a2.5 2.5 0 0 1 -5 0z" style="--d:${d}"/>`
+      : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rnd(3, 11).toFixed(1)}" style="--d:${d}"/>`;
+  }).join('')}</g>`,
+};
+
 HS.art = {
-  cryo: (state = 'closed', label = 'HYPERSLEEP', strip = 7) => `<svg class="cryo ${state}" viewBox="0 0 440 180" aria-hidden="true">
+  cryo: (state = 'closed', label = 'HYPERSLEEP', strip = 7, burst = false) => `<svg class="cryo ${state}" viewBox="0 0 440 180" aria-hidden="true">
     <rect class="shell" x="10" y="30" width="420" height="120" rx="60"/>
     ${[90, 130, 310, 350].map(x => `<line class="rib" x1="${x}" y1="32" x2="${x}" y2="46"/><line class="rib" x1="${x}" y1="134" x2="${x}" y2="148"/>`).join('')}
     <rect class="vent" x="28" y="76" width="14" height="28" rx="4"/><rect class="vent" x="398" y="76" width="14" height="28" rx="4"/>
     <rect class="interior" x="62" y="48" width="316" height="84" rx="42"/>
-    <g class="sleeper"><circle cx="112" cy="90" r="17"/><rect x="134" y="73" width="196" height="34" rx="17"/></g>
-    <g class="scratch"><path d="M180 64 l70 52"/><path d="M200 60 l70 52"/><path d="M220 58 l66 50"/></g>
-    <circle class="eye" cx="300" cy="90" r="44" fill="url(#gEye)"/>
+    <g class="sleeper"><circle cx="112" cy="90" r="17"/><rect x="134" y="73" width="196" height="34" rx="17"/>${burst ? `<ellipse class="bulge" cx="${CHEST.x}" cy="74" rx="20" ry="11"/>` : ''}</g>
+    ${burst ? burstParts.beast() : `<g class="scratch"><path d="M180 64 l70 52"/><path d="M200 60 l70 52"/><path d="M220 58 l66 50"/></g>
+    <circle class="eye" cx="300" cy="90" r="44" fill="url(#gEye)"/>`}
     <g class="lid"><rect class="glass" x="62" y="48" width="316" height="84" rx="42"/>
-      <path class="frost" d="M86 72 q20 -10 34 2 t40 -2 t36 6 M92 106 q26 -8 44 4 t52 -2 t40 4 M210 70 q24 -8 40 2 t40 0 M240 112 q22 -6 36 2 t44 -2"/></g>
+      <path class="frost" d="M86 72 q20 -10 34 2 t40 -2 t36 6 M92 106 q26 -8 44 4 t52 -2 t40 4 M210 70 q24 -8 40 2 t40 0 M240 112 q22 -6 36 2 t44 -2"/>${burst ? burstParts.shards() : ''}</g>
+    ${burst ? burstParts.splat() : ''}
     <g class="strip">${Array.from({ length: strip }, (_, i) => `<rect x="${(440 - strip * 22) / 2 + i * 22 - 40}" y="152" width="16" height="8" rx="2"/>`).join('')}</g>
     ${label ? `<rect class="readout" x="300" y="146" width="104" height="24" rx="4"/><text class="readout-t" x="352" y="162" text-anchor="middle">${label}</text>` : ''}
   </svg>`,
