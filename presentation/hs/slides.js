@@ -139,8 +139,7 @@ import soCsv from '../data/stackoverflow-questions.csv?raw';
         <div class="rv-info">
           <div class="kicker">crew member · ${deckOf(p)}</div>
           <h1>${p.name}</h1>
-          ${p.people ? `<div class="rv-people">${p.people.join(' · ')}</div>` : ''}
-          <dl class="rv-dates"><dt>BORN</dt><dd>${p.born}</dd><dt class="died">DIED</dt><dd class="died">${p.died ?? '?'}</dd></dl>
+          <dl class="rv-dates"><dt>BORN</dt><dd>${p.born}</dd>${p.people ? `<dt>BY</dt><dd>${p.people.join('<br>')}</dd>` : ''}<dt class="died">DIED</dt><dd class="died">${p.died ?? '?'}</dd></dl>
           <div class="rv-verdict ${p.dead ? 'dead' : pts < 0 ? 'alive traitor' : 'alive'}">${p.dead ? 'NO LIFE SIGNS' : `LIFE SIGNS: STABLE`}</div>
           <button class="rv-open" data-act="open-slides">Open the slides ↗</button>
         </div>
