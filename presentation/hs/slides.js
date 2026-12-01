@@ -168,7 +168,7 @@ import soCsv from '../data/stackoverflow-questions.csv?raw';
       const st = c.state;
       const row = deck => HS.pods.filter(p => p.deck === deck).map(p => podCard(p, st)).join('');
       return `<div class="map-head"><div><div class="kicker">cryo chamber · vote at <b>${HS.VOTE_URL.replace('https://', '')}</b></div><h2>Which pod do we open?</h2></div></div>
-        <svg class="hull" viewBox="0 0 1500 720" preserveAspectRatio="none"><path d="M20 60 L1180 40 Q1460 120 1480 360 Q1460 600 1180 680 L20 660 Q0 360 20 60Z"/></svg>
+        <svg class="hull" viewBox="0 0 1600 900"><path d="M30 119 L1400 113 Q1580 140 1580 462 Q1580 784 1400 811 L30 805 Q4 462 30 119Z"/></svg>
         <div class="map-grid">
           ${Object.keys(HS.TYPES).map(t => `<div class="deck-lbl t-${t}"><b>Deck ${HS.TYPES[t].n}</b>${HS.TYPES[t].label}</div><div class="deck-row">${row(t)}</div>`).join('')}
         </div>
